@@ -10,6 +10,8 @@ Pinning to an exact version is recommended.
 
 ## [Unreleased]
 
+## [0.1.3] — 2026-12-15
+
 ### Fixed
 
 - **Dry-run evictions made real changes.** `kubectl drain --dry-run=server` detached the
@@ -109,7 +111,8 @@ artifacts are named `ha-surge`**; the **GitHub repository and Go module path sta
   - **kustomize** manifests under `config/` for `make deploy` / release.yaml.
   - Docs: README, getting-started, reference, limitations, and ADRs 0001–0010.
 
-[Unreleased]: https://github.com/lhns/kube-ha-surge/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/lhns/kube-ha-surge/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/lhns/kube-ha-surge/releases/tag/v0.1.3
 [0.1.2]: https://github.com/lhns/kube-ha-surge/releases/tag/v0.1.2
 [0.1.1]: https://github.com/lhns/kube-ha-surge/releases/tag/v0.1.1
 [0.1.0]: https://github.com/lhns/kube-ha-surge/releases/tag/v0.1.0
