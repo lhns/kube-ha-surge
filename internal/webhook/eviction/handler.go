@@ -88,11 +88,11 @@ func (h *Handler) Handle(ctx context.Context, req admission.Request) admission.R
 		return admission.Allowed("a Service selects on pod-template-hash; cannot detach safely")
 	}
 
-	// Dry-run (kubectl drain --dry-run=server): answer as a real request would,
-	// but write nothing — the webhook declares sideEffects: NoneOnDryRun.
+	// Dry-run evicts nothing, so allow it: a server-side dry-run drain must finish
+	// (a 429 would make it retry to timeout). Writing here would break NoneOnDryRun.
 	if req.DryRun != nil && *req.DryRun {
-		log.Info("dry-run, not detaching", "deployment", dep.Name)
-		return deny429("ha-surge: bringing up a replacement replica")
+		log.Info("dry-run, allowing without detaching", "deployment", dep.Name)
+		return admission.Allowed("dry-run")
 	}
 
 	// Detach: strip pod-template-hash so the RS makes a replacement, while the

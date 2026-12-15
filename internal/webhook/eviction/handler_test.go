@@ -159,7 +159,7 @@ func TestHandle_DryRun_DoesNotDetach(t *testing.T) {
 	h := handlerWith(d, rs, p)
 	r := req(p)
 	r.DryRun = pbool(true)
-	denied429(t, h.Handle(context.Background(), r)) // same answer as a real eviction
+	allowed(t, h.Handle(context.Background(), r))
 
 	got := &corev1.Pod{}
 	if err := h.Client.Get(context.Background(), types.NamespacedName{Namespace: "x", Name: p.Name}, got); err != nil {
