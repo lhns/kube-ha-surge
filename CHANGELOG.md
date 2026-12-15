@@ -10,6 +10,12 @@ Pinning to an exact version is recommended.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Dry-run evictions made real changes.** `kubectl drain --dry-run=server` detached the
+  pod from its ReplicaSet although the webhook declares `sideEffects: NoneOnDryRun`. With
+  `dryRun: true` the webhook now writes nothing and answers as a real eviction would.
+
 ## [0.1.2] — 2026-11-22
 
 ### Fixed

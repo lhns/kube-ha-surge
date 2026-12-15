@@ -2,6 +2,7 @@ package eviction
 
 import (
 	"context"
+	"reflect"
 	"testing"
 	"time"
 
@@ -150,6 +151,31 @@ func TestHandle_FirstEviction_DetachesAndDenies429(t *testing.T) {
 	}
 	if got.Labels["app"] != "web" {
 		t.Error("app label must survive the detach")
+	}
+}
+
+func TestHandle_DryRun_DoesNotDetach(t *testing.T) {
+	d, rs, p := chain("x", "web", 1, true)
+	h := handlerWith(d, rs, p)
+	r := req(p)
+	r.DryRun = pbool(true)
+	denied429(t, h.Handle(context.Background(), r)) // same answer as a real eviction
+
+	got := &corev1.Pod{}
+	if err := h.Client.Get(context.Background(), types.NamespacedName{Namespace: "x", Name: p.Name}, got); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got.Labels, p.Labels) || got.ResourceVersion != "999" {
+		t.Errorf("dry-run must not modify the pod: labels=%v rv=%s", got.Labels, got.ResourceVersion)
+	}
+
+	// the same pod, evicted for real, is still detached
+	denied429(t, h.Handle(context.Background(), req(p)))
+	if err := h.Client.Get(context.Background(), types.NamespacedName{Namespace: "x", Name: p.Name}, got); err != nil {
+		t.Fatal(err)
+	}
+	if !surge.IsDetached(got) {
+		t.Errorf("real eviction must detach: %v", got.Labels)
 	}
 }
 
